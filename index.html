@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AttachRelay — Mail Attachment &amp; FTP/SFTP Automation</title>
+  <meta name="description" content="AttachRelay automatically downloads mail attachments from IMAP, POP3 &amp; Office 365 and relays files to FTP/FTPS/SFTP servers." />
+  <style>
+    :root {
+      --primary: #0b4da8;
+      --accent: #1a73e8;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    header {
+      background: linear-gradient(135deg, #0b4da8 0%, #1a73e8 100%);
+      color: #fff;
+      padding: 20px 0 64px;
+    }
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 48px;
+    }
+    .brand { font-size: 20px; font-weight: 700; letter-spacing: 0.3px; color: #fff; }
+    .nav-right { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .nav-links a { color: rgba(255,255,255,0.9); margin-left: 16px; font-size: 14px; }
+    .nav-links a:hover { color: #fff; text-decoration: underline; }
+    .lang-switch {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #fff;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .lang-switch option { color: #0f172a; background: #fff; }
+    .hero { text-align: center; max-width: 760px; margin: 0 auto; }
+    .hero h1 { font-size: 36px; margin: 0 0 14px; line-height: 1.25; }
+    .hero p { font-size: 17px; color: rgba(255,255,255,0.9); margin: 0 0 28px; }
+    .cta-group { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-block;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 15px;
+      transition: opacity .15s;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-white { background: #fff; color: var(--primary); }
+    .btn-outline { border: 1px solid rgba(255,255,255,0.6); color: #fff; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    section { padding: 52px 0; }
+    h2 { text-align: center; font-size: 26px; margin: 0 0 12px; }
+    .subtitle { text-align: center; color: var(--muted); margin: 0 0 36px; font-size: 15px; }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .card h3 { margin: 0 0 10px; font-size: 18px; color: var(--primary); }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .price-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+    }
+    .price-card.featured { border: 2px solid var(--accent); }
+    .price { font-size: 28px; font-weight: 700; margin: 8px 0 16px; color: var(--text); }
+    .price span { font-size: 14px; font-weight: 400; color: var(--muted); }
+    ul.features { list-style: none; padding: 0; margin: 0 0 24px; flex: 1; }
+    ul.features li { padding: 6px 0; font-size: 14px; color: var(--muted); }
+    ul.features li::before { content: "✔ "; color: #16a34a; font-weight: 700; }
+    .contact-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      max-width: 780px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .contact-items {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      font-size: 15px;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav>
+        <a class="brand" href="#">AttachRelay</a>
+        <div class="nav-right">
+          <div class="nav-links">
+            <a href="#features" data-i18n="nav.features"></a>
+            <a href="#pricing" data-i18n="nav.pricing"></a>
+            <a href="#support" data-i18n="nav.support"></a>
+            <a href="privacy-policy.html" data-i18n="nav.privacy"></a>
+          </div>
+          <select id="langSelect" class="lang-switch" aria-label="Language">
+            <option value="zh-CN">简体中文</option>
+            <option value="zh-TW">繁體中文</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+      </nav>
+      <div class="hero">
+        <h1 data-i18n="hero.title"></h1>
+        <p data-i18n="hero.desc"></p>
+        <div class="cta-group">
+          <!-- Store 上架通过后将 #pricing 替换为你的 Microsoft Store 商店链接 -->
+          <a class="btn btn-white" href="#pricing" data-i18n="hero.cta1"></a>
+          <a class="btn btn-outline" href="#support" data-i18n="hero.cta2"></a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="features">
+    <div class="container">
+      <h2 data-i18n="feat.title"></h2>
+      <p class="subtitle" data-i18n="feat.sub"></p>
+      <div class="grid-3">
+        <div class="card">
+          <h3 data-i18n="f1.title"></h3>
+          <p data-i18n="f1.desc"></p>
+        </div>
+        <div class="card">
+          <h3 data-i18n="f2.title"></h3>
+          <p data-i18n="f2.desc"></p>
+        </div>
+        <div class="card">
+          <h3 data-i18n="f3.title"></h3>
+          <p data-i18n="f3.desc"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" style="background: #fff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <h2 data-i18n="price.title"></h2>
+      <p class="subtitle" data-i18n="price.sub"></p>
+      <div class="pricing-grid">
+        <div class="price-card">
+          <h3 data-i18n="free.name"></h3>
+          <div class="price"><span id="freePrice" style="font-size:28px;font-weight:700;color:var(--text);"></span> <span data-i18n="free.unit"></span></div>
+          <ul class="features" id="freeFeatures"></ul>
+          <a class="btn btn-primary" style="text-align:center;" href="#support" data-i18n="free.btn"></a>
+        </div>
+        <div class="price-card featured">
+          <h3 data-i18n="pro.name"></h3>
+          <div class="price"><span id="proPrice" style="font-size:28px;font-weight:700;color:var(--text);"></span> <span data-i18n="pro.unit"></span></div>
+          <ul class="features" id="proFeatures"></ul>
+          <!-- 后续可在 JS 里按语言跳转不同购买链接（国内面包多 / 海外 Lemon Squeezy） -->
+          <a class="btn btn-primary" style="text-align:center;" href="#support" data-i18n="pro.btn"></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="support">
+    <div class="container">
+      <div class="contact-box">
+        <h2 style="margin-bottom: 8px;" data-i18n="sup.title"></h2>
+        <p style="color: var(--muted); margin: 0;" data-i18n="sup.desc"></p>
+        <div class="contact-items" id="contactItems"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      © 2026 AttachRelay · <a href="privacy-policy.html" data-i18n="nav.privacy"></a>
+    </div>
+  </footer>
+
+  <script>
+    // 在这里统一修改你的联系方式与各语言价格
+    const CONTACT = {
+      wechat: "janedang2（联系请备注 AttachRelay）",
+      email: "dzz0414@163.com"
+    };
+
+    const I18N = {
+      "zh-CN": {
+        title: "AttachRelay — 邮件附件自动下载与 FTP/SFTP 文件传输工具",
+        "nav.features": "核心功能",
+        "nav.pricing": "版本与授权",
+        "nav.support": "联系客服",
+        "nav.privacy": "隐私政策",
+        "hero.title": "邮件附件自动下载与 FTP/SFTP 中继传输",
+        "hero.desc": "把每天重复的“收邮件 → 存附件 → 传服务器”交给电脑定时自动执行。支持 IMAP、POP3、Office 365 与 FTP / FTPS / SFTP，专为物流、货代、堆场、报关与财务场景打造。",
+        "hero.cta1": "从 Microsoft Store 下载（审核中）",
+        "hero.cta2": "购买 Pro 授权 / 企业咨询",
+        "feat.title": "五大自动化传输模式",
+        "feat.sub": "不丢件、不重传、不传半截文件，全流程可追溯",
+        "f1.title": "邮件 → 本地目录",
+        "f1.desc": "支持 IMAP、POP3、Office 365（Microsoft Graph OAuth）。按发件人、主题、附件后缀筛选，自动按模板建子目录，兼容 GB18030/Big5 编码。",
+        "f2.title": "本地目录 → FTP / SFTP",
+        "f2.desc": "定时扫描 + 实时目录监听，文件静止后自动上传，先传 .part 临时文件校验大小后再改名，失败自动重试并归档到 _sent。",
+        "f3.title": "服务器 → 本地 / 发邮件",
+        "f3.desc": "支持从 FTP/SFTP 定时拉取文件到本地，以及把本地文件按模板自动通过 SMTP 发送邮件（Pro），满足双向 EDI 流转。",
+        "price.title": "版本与定价",
+        "price.sub": "所有配置、密码与日志均以 Windows DPAPI 加密保存在本地电脑",
+        "free.name": "免费版（Free）",
+        freePrice: "¥0",
+        "free.unit": "/ 永久可用",
+        freeFeatures: ["支持最多 1 个自动化任务", "支持 IMAP / POP3 / Office 365 收信", "支持 FTP / FTPS / SFTP 上传与下载", "去重保护、临时文件校验与本地日志"],
+        "free.btn": "即将上架 Microsoft Store",
+        "pro.name": "专业版（Pro）",
+        proPrice: "¥198",
+        "pro.unit": "/ 年（或买断 ¥398）",
+        proFeatures: ["解锁无限个自动化任务", "解锁「本地目录 → 自动发邮件（SMTP）」", "支持离线授权码激活（单机授权）", "后续版本免费解锁失败告警通知"],
+        "pro.btn": "联系客服购买授权码（微信 / 支付宝）",
+        "sup.title": "技术支持与购买咨询",
+        "sup.desc": "如需购买 Pro 授权码、团队多台授权或需要带 Windows 后台服务的独立部署版，欢迎联系：",
+        showWeChat: true,
+        wechatLabel: "客服微信：",
+        emailLabel: "支持邮箱："
+      },
+      "zh-TW": {
+        title: "AttachRelay — 郵件附件自動下載與 FTP/SFTP 傳輸工具",
+        "nav.features": "核心功能",
+        "nav.pricing": "版本與授權",
+        "nav.support": "聯絡客服",
+        "nav.privacy": "隱私權政策",
+        "hero.title": "郵件附件自動下載與 FTP/SFTP 中繼傳輸",
+        "hero.desc": "將每天重複的「收郵件 → 存附件 → 傳伺服器」交給電腦定時自動執行。支援 IMAP、POP3、Office 365 與 FTP / FTPS / SFTP，專為物流、貨代、報關與財務團隊打造。",
+        "hero.cta1": "從 Microsoft Store 下載（審核中）",
+        "hero.cta2": "購買 Pro 授權 / 企業諮詢",
+        "feat.title": "五大自動化傳輸模式",
+        "feat.sub": "不漏件、不重傳、不傳半截檔案，全流程可追溯",
+        "f1.title": "郵件 → 本機目錄",
+        "f1.desc": "支援 IMAP、POP3、Office 365（Microsoft Graph OAuth）。依寄件人、主旨、副檔名篩選，自動依範本建立子目錄，相容 Big5/GB18030 編碼。",
+        "f2.title": "本機目錄 → FTP / SFTP",
+        "f2.desc": "定時掃描 + 即時資料夾監看，檔案靜止後自動上傳，先傳 .part 暫存檔驗證大小後再改名，失敗自動重試並移至 _sent 歸檔。",
+        "f3.title": "伺服器 → 本機 / 寄信",
+        "f3.desc": "支援從 FTP/SFTP 定時下載檔案至本機，以及將本機檔案依範本自動透過 SMTP 寄出（Pro），滿足雙向 EDI 流轉。",
+        "price.title": "版本與定價",
+        "price.sub": "所有設定、密碼與日誌皆以 Windows DPAPI 加密儲存在本機電腦",
+        "free.name": "免費版（Free）",
+        freePrice: "$0",
+        "free.unit": "/ 永久可用",
+        freeFeatures: ["支援最多 1 個自動化任務", "支援 IMAP / POP3 / Office 365 收信", "支援 FTP / FTPS / SFTP 上傳與下載", "去重保護、暫存檔校驗與本機日誌"],
+        "free.btn": "即將上架 Microsoft Store",
+        "pro.name": "專業版（Pro）",
+        proPrice: "$29",
+        "pro.unit": "/ 年（或買斷 $59）",
+        proFeatures: ["解鎖無限個自動化任務", "解鎖「本機目錄 → 自動寄信（SMTP）」", "支援離線授權碼啟用（單機授權）", "後續版本免費解鎖失敗告警通知"],
+        "pro.btn": "聯絡客服購買授權碼",
+        "sup.title": "技術支援與購買諮詢",
+        "sup.desc": "如需購買 Pro 授權碼、團隊多台授權或需要含 Windows 背景服務的獨立部署版，歡迎聯絡：",
+        showWeChat: false,
+        emailLabel: "支援信箱："
+      },
+      "en": {
+        title: "AttachRelay — Automated Mail Attachment & FTP/SFTP Relay",
+        "nav.features": "Features",
+        "nav.pricing": "Pricing",
+        "nav.support": "Support",
+        "nav.privacy": "Privacy Policy",
+        "hero.title": "Automated Mail Attachment & FTP/SFTP File Relay",
+        "hero.desc": "Automate your daily \"check mail → save attachments → upload to server\" workflow. Supports IMAP, POP3, Office 365, and FTP / FTPS / SFTP for logistics, customs, freight, and finance teams.",
+        "hero.cta1": "Get from Microsoft Store (In Review)",
+        "hero.cta2": "Buy Pro License / Enterprise",
+        "feat.title": "Five Automation Modes",
+        "feat.sub": "Reliable, deduplicated, atomic transfers with full local audit logs",
+        "f1.title": "Mail → Local Folder",
+        "f1.desc": "Supports IMAP, POP3, and Office 365 (Microsoft Graph OAuth). Filter by sender, subject, or extension, organize with filename templates, and decode legacy CJK charsets.",
+        "f2.title": "Local Folder → FTP / SFTP",
+        "f2.desc": "Scheduled scans plus real-time folder watching. Uploads atomically via .part temp files, verifies sizes, retries on failure, and archives sent files.",
+        "f3.title": "Server → Local / Outgoing Mail",
+        "f3.desc": "Pull files from FTP/SFTP to a local folder on schedule, or automatically email local files as attachments via SMTP (Pro).",
+        "price.title": "Editions & Pricing",
+        "price.sub": "All settings, credentials, and logs stay on your PC, encrypted with Windows DPAPI",
+        "free.name": "Free Edition",
+        freePrice: "$0",
+        "free.unit": "/ forever",
+        freeFeatures: ["Up to 1 automation task", "IMAP, POP3 & Office 365 mail download", "FTP, FTPS & SFTP upload and download", "Deduplication, .part verification & local logs"],
+        "free.btn": "Coming Soon to Microsoft Store",
+        "pro.name": "Pro Edition",
+        proPrice: "$29",
+        "pro.unit": "/ year (or $59 lifetime)",
+        proFeatures: ["Unlimited automation tasks", "Unlock \"Folder → Mail (SMTP)\"", "Offline license key activation", "Upcoming failure alerts included"],
+        "pro.btn": "Contact Support to Purchase License",
+        "sup.title": "Support & Licensing",
+        "sup.desc": "For Pro license keys, multi-seat team licensing, or the standalone Windows Service edition, contact us:",
+        showWeChat: false,
+        emailLabel: "Support Email: "
+      }
+    };
+
+    function detectLang() {
+      const saved = localStorage.getItem("ar_lang");
+      if (saved && I18N[saved]) return saved;
+      const nav = (navigator.language || "en").toLowerCase();
+      if (nav.startsWith("zh-tw") || nav.startsWith("zh-hk") || nav.startsWith("zh-mo") || nav.includes("hant")) return "zh-TW";
+      if (nav.startsWith("zh")) return "zh-CN";
+      return "en";
+    }
+
+    function applyLang(lang) {
+      const d = I18N[lang] || I18N["en"];
+      document.documentElement.lang = lang;
+      document.title = d.title;
+      document.getElementById("langSelect").value = lang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (d[key]) el.textContent = d[key];
+      });
+      document.getElementById("freePrice").textContent = d.freePrice;
+      document.getElementById("proPrice").textContent = d.proPrice;
+      document.getElementById("freeFeatures").innerHTML = d.freeFeatures.map(x => `<li>${x}</li>`).join("");
+      document.getElementById("proFeatures").innerHTML = d.proFeatures.map(x => `<li>${x}</li>`).join("");
+
+      const contactHtml = [];
+      if (d.showWeChat) {
+        contactHtml.push(`<div><strong>${d.wechatLabel}</strong>${CONTACT.wechat}</div>`);
+      }
+      contactHtml.push(`<div><strong>${d.emailLabel}</strong><a href="mailto:${CONTACT.email}">${CONTACT.email}</a></div>`);
+      document.getElementById("contactItems").innerHTML = contactHtml.join("");
+    }
+
+    document.getElementById("langSelect").addEventListener("change", e => {
+      localStorage.setItem("ar_lang", e.target.value);
+      applyLang(e.target.value);
+    });
+
+    applyLang(detectLang());
+  </script>
+</body>
+</html>
